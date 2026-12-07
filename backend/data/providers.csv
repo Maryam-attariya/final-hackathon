@@ -1,0 +1,41 @@
+provider_id,provider_name,service_id,category,areas_served,rating_avg,years_experience,verified,joined_date
+P0001,Mahnoor Javed,S004,Home Services,PECHS;Clifton;DHA;North Nazimabad,3.34,2,True,2026-02-01
+P0002,Faisal Javed,S013,Bills & Top-ups,DHA;Gulshan-e-Iqbal;Nazimabad;North Nazimabad;Saddar,3.98,18,True,2025-01-09
+P0003,Areeba Mirza,S017,Education,Gulshan-e-Iqbal;DHA,4.56,8,True,2025-04-10
+P0004,Sana Memon,S011,Bills & Top-ups,North Nazimabad;Lyari;PECHS;Clifton;Korangi,3.21,3,True,2025-01-03
+P0005,Owais Sheikh,S006,Home Services,PECHS;North Nazimabad,4.38,18,True,2025-05-22
+P0006,Ahmed Raza,S014,Bills & Top-ups,FB Area;DHA;PECHS;North Nazimabad,4.63,9,True,2025-02-18
+P0007,Kashif Iqbal,S014,Bills & Top-ups,Nazimabad;Lyari;North Nazimabad,4.43,18,False,2025-05-21
+P0008,Sana Raza,S007,Health,Gulistan-e-Johar;Malir;Lyari;PECHS;FB Area,3.73,6,False,2025-12-28
+P0009,Junaid Chaudhry,S016,Education,Clifton;Nazimabad,3.96,5,False,2025-07-20
+P0010,Sana Siddiqui,S006,Home Services,Saddar;North Nazimabad,4.89,18,True,2025-12-27
+P0011,Asad Khan,S010,Health,Malir;North Nazimabad;Clifton;DHA,4.81,2,True,2025-07-10
+P0012,Laiba Sheikh,S006,Home Services,Lyari;DHA;PECHS;North Nazimabad,4.52,14,True,2025-02-26
+P0013,Laiba Khan,S016,Education,DHA;Korangi,4.02,10,True,2026-02-02
+P0014,Shahid Zaidi,S011,Bills & Top-ups,Gulistan-e-Johar;Malir,4.38,14,False,2025-12-22
+P0015,Areeba Memon,S005,Home Services,FB Area;Saddar;DHA,4.18,10,False,2025-06-04
+P0016,Shahid Hussain,S013,Bills & Top-ups,FB Area;Korangi,4.74,1,True,2026-01-01
+P0017,Asad Rizvi,S004,Home Services,Malir;Gulistan-e-Johar;North Nazimabad;Saddar,4.72,5,True,2025-10-20
+P0018,Danish Shah,S016,Education,Korangi;DHA;Gulistan-e-Johar,3.41,15,True,2025-02-01
+P0019,Yasir Ahmed,S012,Bills & Top-ups,Malir;Nazimabad;Clifton;Gulistan-e-Johar;Gulshan-e-Iqbal,3.28,9,True,2025-05-29
+P0020,Yasir Shah,S017,Education,Clifton;PECHS,3.35,13,True,2025-09-03
+P0021,Laiba Mirza,S017,Education,Korangi;Gulistan-e-Johar,3.45,5,True,2025-09-08
+P0022,Komal Iqbal,S008,Health,Clifton;Lyari;Saddar,4.27,6,True,2025-10-02
+P0023,Rabia Chaudhry,S001,Home Services,Malir;DHA;Gulistan-e-Johar;Saddar,3.82,13,False,2025-06-18
+P0024,Rizwan Rizvi,S006,Home Services,Gulistan-e-Johar;FB Area;DHA,3.57,3,True,2025-03-10
+P0025,Rabia Raza,S016,Education,North Nazimabad;FB Area;Nazimabad,4.82,11,True,2025-02-07
+P0026,Faisal Raza,S010,Health,Gulistan-e-Johar;North Nazimabad;DHA,3.92,7,True,2025-08-03
+P0027,Fahad Ahmed,S004,Home Services,Gulistan-e-Johar;Clifton,3.55,11,True,2025-03-03
+P0028,Laiba Raza,S017,Education,Malir;PECHS;North Nazimabad;Clifton;Lyari,3.62,15,True,2025-08-24
+P0029,Iqra Zaidi,S015,Education,Saddar;Korangi;Clifton,3.28,16,False,2025-08-16
+P0030,Faisal Hussain,S001,Home Services,Malir;North Nazimabad;Korangi,4.01,1,True,2025-11-08
+P0031,Danish Hussain,S014,Bills & Top-ups,DHA;FB Area;North Nazimabad;Nazimabad,4.13,10,True,2025-03-07
+P0032,Hamza Zaidi,S001,Home Services,Nazimabad;Gulshan-e-Iqbal;Korangi;Clifton,4.44,16,False,2025-04-03
+P0033,Usman Farooqui,S001,Home Services,Gulistan-e-Johar;North Nazimabad,3.73,18,True,2026-01-05
+P0034,Ahmed Siddiqui,S015,Education,Saddar;Lyari;Nazimabad;FB Area,4.9,6,True,2025-02-11
+P0035,Kiran Ansari,S007,Health,DHA;PECHS,3.78,11,True,2025-06-26
+P0036,Shahid Sheikh,S013,Bills & Top-ups,Nazimabad;Gulistan-e-Johar;Korangi,4.86,18,True,2025-04-03
+P0037,Amna Farooqui,S002,Home Services,DHA;North Nazimabad,4.89,5,True,2025-02-02
+P0038,Yasir Javed,S015,Education,Korangi;North Nazimabad,3.95,5,True,2025-05-04
+P0039,Asad Iqbal,S002,Home Services,Korangi;Clifton;PECHS,4.54,6,True,2025-05-03
+P0040,Hamza Zaidi,S014,Bills & Top-ups,Lyari;Gulistan-e-Johar,4.86,10,True,2025-03-28
