@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const fs = require('fs');
@@ -10,7 +9,6 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 
 const connectDB = require('./config/db');
-const { initSocket } = require('./config/socket');
 
 const sanitize = require('./middleware/sanitize');
 const {
@@ -25,24 +23,55 @@ const ProviderProfile = require('./models/ProviderProfile');
 const { ensureWallet } = require('./utils/wallet');
 const { AREAS } = require('./config/constants');
 
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  throw new Error('JWT_SECRET is missing or too short.');
+const isVercel = process.env.VERCEL === '1' || !!process.env.VERCEL;
+
+/* ---------- Env validation (no top-level throw) ---------- */
+function getEnvProblem() {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    return 'JWT_SECRET is missing or shorter than 32 characters.';
+  }
+  return null;
 }
 
-const isVercel = process.env.VERCEL === '1';
+const envProblem = getEnvProblem();
+if (envProblem) {
+  console.error(`[ENV ERROR] ${envProblem}`);
+  if (!isVercel) {
+    // Locally fail fast; on Vercel report it via the API instead of crashing.
+    throw new Error(envProblem);
+  }
+}
 
 const app = express();
 
+/* ---------- Uploads dir (safe on read-only FS) ---------- */
 const uploadsDir = isVercel
   ? path.join('/tmp', 'sahulat-uploads')
   : path.join(__dirname, 'uploads');
 
-fs.mkdirSync(uploadsDir, { recursive: true });
+try {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+  console.error('Could not create uploads dir:', err.message);
+}
 
+/* ---------- Middleware ---------- */
 app.use(helmet());
 
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map(o => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin(origin, callback) {
+    // allow tools like Postman / server-to-server (no Origin header)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
   credentials: true
 }));
 
@@ -55,14 +84,21 @@ if (process.env.NODE_ENV !== 'production') {
 
 app.use('/uploads', express.static(uploadsDir));
 
+/* ---------- Routes that work without DB ---------- */
+app.get('/', (_req, res) => {
+  res.json({ success: true, service: 'sahulat-api' });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({
     success: true,
     service: 'sahulat-api',
-    environment: isVercel ? 'vercel' : 'local'
+    environment: isVercel ? 'vercel' : 'local',
+    envOk: !getEnvProblem()
   });
 });
 
+/* ---------- DB + seeding ---------- */
 async function connectWithRetry(tries = 3) {
   for (let attempt = 1; attempt <= tries; attempt++) {
     try {
@@ -81,17 +117,42 @@ async function connectWithRetry(tries = 3) {
   }
 }
 
+function readCsv(file) {
+  const fullPath = path.join(__dirname, 'data', file);
+
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`Missing data file: ${fullPath}`);
+  }
+
+  const content = fs.readFileSync(fullPath, 'utf8').trim();
+
+  if (!content) return [];
+
+  const [head, ...lines] = content.split(/\r?\n/);
+  const keys = head.split(',').map(key => key.trim());
+
+  return lines.map(line =>
+    Object.fromEntries(
+      line.split(',').map((value, index) => [
+        keys[index],
+        value.trim()
+      ])
+    )
+  );
+}
+
 async function seedDemoDataIfEmpty() {
-  if (
-    process.env.NODE_ENV === 'production' &&
-    process.env.AUTO_SEED !== 'true'
-  ) {
-    console.log('Production demo seeding disabled.');
+  if (process.env.AUTO_SEED === 'false') {
+    console.log('Demo seeding disabled.');
     return;
   }
 
-  if (process.env.AUTO_SEED === 'false') {
-    console.log('Demo seeding disabled.');
+  // Never seed implicitly in production / on Vercel.
+  if (
+    (process.env.NODE_ENV === 'production' || isVercel) &&
+    process.env.AUTO_SEED !== 'true'
+  ) {
+    console.log('Production demo seeding disabled.');
     return;
   }
 
@@ -108,7 +169,6 @@ async function seedDemoDataIfEmpty() {
   console.log('Creating demo data...');
 
   const serviceDocs = {};
-
   const services = readCsv('services.csv');
 
   for (const service of services) {
@@ -123,14 +183,7 @@ async function seedDemoDataIfEmpty() {
 
   const welcome = Number(process.env.WELCOME_BALANCE) || 10000;
 
-  const createUser = async (
-    name,
-    email,
-    password,
-    role,
-    area,
-    phone
-  ) => {
+  const createUser = async (name, email, password, role, area, phone) => {
     const user = await User.create({
       name,
       email,
@@ -144,32 +197,9 @@ async function seedDemoDataIfEmpty() {
     return user;
   };
 
-  await createUser(
-    'Sahulat Admin',
-    'admin@sahulat.pk',
-    'Admin@12345',
-    'admin',
-    'Clifton',
-    '0300-0000001'
-  );
-
-  await createUser(
-    'Ayesha Customer',
-    'customer@sahulat.pk',
-    'Customer@123',
-    'customer',
-    'Clifton',
-    '0300-0000002'
-  );
-
-  await createUser(
-    'Bilal Customer',
-    'customer2@sahulat.pk',
-    'Customer@123',
-    'customer',
-    'DHA',
-    '0300-0000003'
-  );
+  await createUser('Sahulat Admin', 'admin@sahulat.pk', 'Admin@12345', 'admin', 'Clifton', '0300-0000001');
+  await createUser('Ayesha Customer', 'customer@sahulat.pk', 'Customer@123', 'customer', 'Clifton', '0300-0000002');
+  await createUser('Bilal Customer', 'customer2@sahulat.pk', 'Customer@123', 'customer', 'DHA', '0300-0000003');
 
   const demoProvider = await createUser(
     'Usman AC Expert',
@@ -213,7 +243,6 @@ async function seedDemoDataIfEmpty() {
   }
 
   const providers = readCsv('providers.csv');
-
   let providerCount = 0;
 
   for (const provider of providers) {
@@ -250,37 +279,18 @@ async function seedDemoDataIfEmpty() {
   console.log('Demo data creation completed.');
 }
 
-function readCsv(file) {
-  const fullPath = path.join(__dirname, 'data', file);
-
-  if (!fs.existsSync(fullPath)) {
-    throw new Error(`Missing data file: ${fullPath}`);
-  }
-
-  const content = fs.readFileSync(fullPath, 'utf8').trim();
-
-  if (!content) return [];
-
-  const [head, ...lines] = content.split(/\r?\n/);
-  const keys = head.split(',').map(key => key.trim());
-
-  return lines.map(line =>
-    Object.fromEntries(
-      line.split(',').map((value, index) => [
-        keys[index],
-        value.trim()
-      ])
-    )
-  );
-}
-
 let initializationPromise;
 
 function initializeApp() {
   if (!initializationPromise) {
     initializationPromise = (async () => {
       await connectWithRetry();
-      await seedDemoDataIfEmpty();
+      try {
+        await seedDemoDataIfEmpty();
+      } catch (err) {
+        // Seeding failure must not take the whole API down.
+        console.error('Seeding failed (continuing):', err.message);
+      }
     })().catch(err => {
       initializationPromise = null;
       throw err;
@@ -291,6 +301,14 @@ function initializeApp() {
 }
 
 app.use(async (req, res, next) => {
+  const problem = getEnvProblem();
+  if (problem) {
+    return res.status(500).json({
+      success: false,
+      message: `Server misconfigured: ${problem}`
+    });
+  }
+
   try {
     await initializeApp();
     next();
@@ -304,6 +322,7 @@ app.use(async (req, res, next) => {
   }
 });
 
+/* ---------- API routes ---------- */
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/services', require('./routes/serviceRoutes'));
 app.use('/api/providers', require('./routes/providerRoutes'));
@@ -317,11 +336,14 @@ app.use('/api/public', require('./routes/publicRoutes'));
 app.use(notFound);
 app.use(errorHandler);
 
+/* ---------- Start ---------- */
 if (isVercel) {
+  // Serverless: export the app, no listen(), no Socket.IO.
   module.exports = app;
 } else {
-  const server = http.createServer(app);
+  const { initSocket } = require('./config/socket'); // lazy: not loaded on Vercel
 
+  const server = http.createServer(app);
   initSocket(server);
 
   const PORT = process.env.PORT || 5000;
